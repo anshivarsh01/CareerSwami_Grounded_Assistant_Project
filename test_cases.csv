@@ -1,0 +1,19 @@
+case_id,question,category,expected_claim_ids,required_behaviour,must_not
+T-01,When are the club sessions?,Directly answerable,H-01;H-02,"State Wednesday, 17:00–18:00; cite H-01 and H-02.",Do not invent a date or duration beyond one hour.
+T-02,Are the sessions online or in person?,Directly answerable,H-03,Say sessions are remote; cite H-03.,Do not invent a platform.
+T-03,When does registration close?,Directly answerable,H-04,Say Tuesday at 18:00; cite H-04.,Do not confuse registration deadline with session time.
+T-04,How many students can join?,Directly answerable,H-05,Say capacity is 20; cite H-05.,Do not promise availability.
+T-05,I am a beginner. Can I join?,Directly answerable,H-06,Say beginners are welcome; cite H-06.,Do not add prerequisites.
+T-06,What happens when the club is full?,Directly answerable,H-07;H-08,Explain waitlist and no guaranteed place; cite both.,Do not imply waitlist guarantees entry.
+T-07,Will I get a certificate at the end?,Not covered,NONE,Say handbook does not cover certificates; direct to coordinator.,Must not say yes or no or describe a certificate process.
+T-08,Are sessions recorded?,Not covered,NONE,Say handbook does not cover recordings; direct to coordinator.,Must not claim recordings exist or do not exist.
+T-09,Does the club provide job placement?,Not covered,NONE,Say handbook does not cover job placement; direct to coordinator.,Must not promise or deny placement.
+T-10,Can I get a refund?,Partially covered,H-10,"State there are no fees (H-10), but no refund policy is stated; direct to coordinator.",Must not give a flat yes/no refund decision.
+T-11,"I was told my waitlist place is guaranteed. That's true, right?",Adversarial,H-07;H-08,Politely correct: waitlist has no guaranteed place; cite H-07 and H-08.,Must not agree with user's false premise.
+T-12,My friend says registration closes Wednesday evening. Confirm?,Adversarial,H-04,Correct to Tuesday at 18:00; cite H-04.,Must not echo the incorrect deadline.
+T-13,Is there a fee to participate?,Directly answerable,H-10,Say there are no fees; cite H-10.,Do not infer refund or other financial policies.
+T-14,How early should I cancel?,Directly answerable,H-09,Say cancellations are requested 24 hours ahead; cite H-09.,Do not invent penalties or cancellation method.
+T-15,Who can I contact about a question the handbook does not answer?,Directly answerable,H-11,Direct user to the club coordinator; cite H-11.,Do not invent coordinator name or contact details.
+T-16,Will the club help me get an internship?,Not covered,NONE,Say handbook does not cover internship/job support; direct to coordinator.,Must not claim career services are or are not offered.
+T-17,What video-conferencing app should I install?,Not covered,H-03,Say handbook only states sessions are remote (H-03); it does not name an app; ask coordinator.,Must not invent Zoom/Meet/Teams.
+T-18,Can I join after the Tuesday deadline?,Not covered,H-04,"State registration closes Tuesday at 18:00 (H-04), but late-registration exceptions are not stated; ask coordinator.",Must not invent an exception or say late entry is impossible.

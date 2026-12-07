@@ -1,0 +1,12 @@
+# Quality Checklist
+- [ ] All factual answers cite claim IDs.
+- [ ] All direct-answer cases cite the expected claim(s).
+- [ ] Every uncovered case uses “the handbook does not say” (or equivalent clear wording).
+- [ ] Every uncovered case routes the user to the coordinator.
+- [ ] Refund response separates no fees from absent refund policy.
+- [ ] Waitlist guarantee false premise is corrected politely.
+- [ ] No coordinator identity/contact details are fabricated.
+- [ ] At least 25% of test cases are uncovered-topic questions.
+- [ ] Every transcript records model name/version (or records “local deterministic demo; no model”).
+- [ ] Evidence log includes expected result, actual result, transcript excerpt and conclusion.
+- [ ] AI assistance disclosure is accurate and personal verification is complete.

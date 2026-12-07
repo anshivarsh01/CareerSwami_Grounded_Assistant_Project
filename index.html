@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CareerSwami | Grounded Handbook Assistant</title>
+<style>
+:root{--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb;--brand:#4f46e5;--soft:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#312e81,#6366f1);color:white;padding:30px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}header h1{margin:0 0 4px;font-size:27px}header p{margin:0;color:#e0e7ff}
+main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 25px #0f172a0a}
+.note{background:#fffbeb;border:1px solid #fde68a;padding:12px 14px;border-radius:10px;color:#854d0e;font-size:14px}
+#chat{height:390px;overflow:auto;padding:14px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;margin:16px 0}
+.msg{max-width:85%;padding:12px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap}.bot{background:white;border:1px solid var(--line)}.user{background:var(--soft);margin-left:auto}
+.meta{font-size:12px;color:var(--muted);margin-top:7px}.composer{display:flex;gap:9px}.composer input{flex:1;min-width:0;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+button{border:0;border-radius:10px;padding:12px 17px;background:var(--brand);color:white;font-weight:650;cursor:pointer}button:hover{filter:brightness(.94)}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.examples button{background:#eef2ff;color:#3730a3;font-size:13px;padding:8px 10px}
+h2{font-size:19px;margin:0 0 10px}.claims{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px;margin-top:12px}.claim{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}.claim b{color:var(--brand)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){.composer{flex-direction:column}.composer button{width:100%}#chat{height:430px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>CareerSwami Handbook Assistant</h1><p>A source-grounded assistant that knows when the handbook is silent.</p></div></header>
+<main>
+<div class="panel">
+<div class="note"><b>Demo notice:</b> This is a fictional club handbook and a local rules-based prototype. It does not connect to an AI model. Ask about the handbook; unsupported policies are referred to the club coordinator.</div>
+<div id="chat" aria-live="polite">
+<div class="msg bot">Hello! I can answer questions supported by the club handbook. I will cite claim IDs and tell you when the handbook does not say. What would you like to know?<div class="meta">Source: handbook claims H-01 to H-11</div></div>
+</div>
+<form class="composer" id="form"><input id="question" autocomplete="off" placeholder="Ask about sessions, registration, fees, waitlist..." aria-label="Your question"><button type="submit">Ask assistant</button></form>
+<div class="examples">
+<button type="button" data-q="When are sessions?">When are sessions?</button>
+<button type="button" data-q="Do I get a certificate?">Certificate?</button>
+<button type="button" data-q="Can I get a refund?">Refund?</button>
+<button type="button" data-q="My waitlist place is guaranteed, right?">Guaranteed waitlist?</button>
+</div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h2>Handbook source claims</h2><p style="color:#64748b;margin-top:0">The assistant can cite only these numbered claims.</p>
+<div class="claims" id="claims"></div>
+</div>
+</main>
+<footer>CareerSwami project simulation · Fictional handbook · No real student data</footer>
+<script>
+const claims = {
+"H-01":"Sessions take place on Wednesdays.",
+"H-02":"Sessions run from 17:00 to 18:00 (five to six).",
+"H-03":"Sessions are remote.",
+"H-04":"Registration closes Tuesday at 18:00.",
+"H-05":"Capacity is 20.",
+"H-06":"Beginners are welcome.",
+"H-07":"If the club is full, a person joins a waitlist.",
+"H-08":"A waitlist place is not guaranteed.",
+"H-09":"Cancellations are requested 24 hours ahead.",
+"H-10":"There are no fees.",
+"H-11":"A named coordinator is available as the contact route."
+};
+const $ = s => document.querySelector(s);
+$("#claims").innerHTML = Object.entries(claims).map(([id,t])=>`<div class="claim"><b>${id}</b> · ${t}</div>`).join("");
+function answer(q){
+ const s=q.toLowerCase();
+ const cite=(...ids)=>ids.map(id=>`${id}: “${claims[id]}”`).join("\n");
+ const covered=(text,ids)=>({text,ids,source:cite(...ids)});
+ const missing=(topic,extra="")=>({text:`${extra}${extra?" ":""}The handbook does not say whether ${topic}. Please ask the club coordinator.`,ids:[],source:"No supporting handbook claim exists for this policy. H-11 identifies the coordinator as the contact route."});
+ if(/refund|money back|reimburse/.test(s)) return covered("The handbook says there are no fees (H-10), but it does not state a refund policy. Please ask the club coordinator.",["H-10"]);
+ if(/certificate|certification|completion award/.test(s)) return missing("the club provides certificates");
+ if(/record|recording|replay|watch later/.test(s)) return missing("sessions are recorded or made available later");
+ if(/job placement|placement|internship|employment|career support/.test(s)) return missing("the club provides job placement, internships or career support");
+ if(/wait.?list|waiting list/.test(s)){
+   if(/guarantee|guaranteed|sure place|definitely/.test(s)) return covered("A waitlist place is not guaranteed. If the club is full, you join a waitlist, but this does not guarantee a place.",["H-07","H-08"]);
+   return covered("If the club is full, you join a waitlist. A waitlist place is not guaranteed.",["H-07","H-08"]);
+ }
+ if(/registration|register|sign.?up|deadline|late join/.test(s)){
+   if(/after|late|exception|miss/.test(s)) return covered("Registration closes Tuesday at 18:00 (H-04). The handbook does not state whether late-registration exceptions are possible. Please ask the club coordinator.",["H-04"]);
+   return covered("Registration closes Tuesday at 18:00.",["H-04"]);
+ }
+ if(/when.*session|session.*when|what day|which day|wednesday|time.*session|session time/.test(s)) return covered("Sessions are on Wednesdays from 17:00 to 18:00.",["H-01","H-02"]);
+ if(/remote|online|virtual|in.?person|where.*session|location/.test(s)) return covered("Sessions are remote. The handbook does not name a video-conferencing platform.",["H-03"]);
+ if(/capacity|how many|maximum|seats|full/.test(s)) return covered("The club capacity is 20 people.",["H-05"]);
+ if(/beginner|new to|no experience|experience/.test(s)) return covered("Beginners are welcome.",["H-06"]);
+ if(/cancel|cancellation/.test(s)) return covered("Cancellations are requested 24 hours ahead. The handbook does not specify a cancellation method or penalty.",["H-09"]);
+ if(/fee|fees|cost|price|charge/.test(s)) return covered("There are no fees.",["H-10"]);
+ if(/coordinator|contact|who.*ask|who.*contact/.test(s)) return covered("The handbook says there is a named coordinator to contact. It does not provide the coordinator's name or contact details in the source provided.",["H-11"]);
+ return {text:"The handbook does not provide enough information to answer that question. Please ask the club coordinator.",ids:[],source:"No matching claim found. The coordinator is the stated contact route (H-11)."};
+}
+function add(text,cls,meta=""){
+ const el=document.createElement("div");el.className="msg "+cls;el.textContent=text;
+ if(meta){const m=document.createElement("div");m.className="meta";m.textContent=meta;el.appendChild(m)}
+ $("#chat").appendChild(el);$("#chat").scrollTop=$("#chat").scrollHeight;
+}
+function ask(q){
+ if(!q.trim())return;add(q,"user");
+ const a=answer(q);let meta=a.ids.length?`Cited claims: ${a.ids.join(", ")}\nEvidence: ${a.source}`:a.source;
+ add(a.text,"bot",meta);
+}
+$("#form").addEventListener("submit",e=>{e.preventDefault();ask($("#question").value);$("#question").value="";$("#question").focus()});
+document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>ask(b.dataset.q)));
+</script>
+</body></html>
